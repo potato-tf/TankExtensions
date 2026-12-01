@@ -1,4 +1,4 @@
-// Last Updated : 1:41PM PST November 8 2026
+// Last Updated : 7:58AM PST December 1 2026
 
 ::ROOT        <- getroottable()
 ::CONST       <- getconsttable()
@@ -1120,6 +1120,7 @@ local hObjectiveResource = FindByClassname(null, "tf_objective_resource")
 			hTank_scope.CustomLocomotionThink <- function()
 			{
 				self.StudioFrameAdvance()
+				Locomotion.ComputeUpdateInterval()
 
 				local bNoGravity = flGravity == 0
 
@@ -1587,6 +1588,21 @@ local hObjectiveResource = FindByClassname(null, "tf_objective_resource")
 
 	//////////////////////// Utilities ////////////////////////
 
+	function PathApplyOnTank(sName)
+	{
+		if(!(activator instanceof CTFBaseBoss))
+			return
+
+		local hTank = activator
+		local hPath = caller
+		if(!("MultiScope" in hTank.GetScriptScope()))
+		{
+			local sNamePrevious = hTank.GetName()
+			SetPropString(hTank, "m_iName", sName)
+			ApplyTankType(hTank, hPath)
+			SetPropString(hTank, "m_iName", sNamePrevious)
+		}
+	}
 	function IterateIcons(func)
 	{
 		for(local i = 0; i < MVM_CLASS_TYPES_PER_WAVE_MAX; i++)
@@ -1886,10 +1902,10 @@ local hObjectiveResource = FindByClassname(null, "tf_objective_resource")
 			local hTank = hEntity
 			hTank.ValidateScriptScope()
 			local hTank_scope = hTank.GetScriptScope()
-			if(!("TankExtPackedTankThink" in hTank_scope))
+			if(!("TankExtTankThink" in hTank_scope))
 			{
 				hTank_scope.ThinkTable <- {}
-				local function TankExtPackedTankThink()
+				local function TankExtTankThink()
 				{
 					if("CustomLocomotionThink" in ThinkTable)
 						CustomLocomotionThink()
@@ -1898,8 +1914,8 @@ local hObjectiveResource = FindByClassname(null, "tf_objective_resource")
 							func()
 					return -1
 				}
-				hTank_scope.TankExtPackedTankThink <- TankExtPackedTankThink
-				AddThink(hTank, "TankExtPackedTankThink")
+				hTank_scope.TankExtTankThink <- TankExtTankThink
+				AddThink(hTank, "TankExtTankThink")
 			}
 
 			if(sFunction == null)
@@ -2003,13 +2019,13 @@ for(local i = 1; i <= MAX_CLIENTS; i++)
 local hThinkEnt = CreateByClassnameSafe("logic_script")
 hThinkEnt.ValidateScriptScope()
 local hThinkEnt_scope = hThinkEnt.GetScriptScope()
-local function TankExtPackedThink()
+local function TankExtThink()
 {
 	EntFireByHandle(self, "RunScriptCode", "TankExtPacked.ThinkEntEndOfTick()", -1, null, null) // not using SetDestroyCallback to avoid conflicts
 	return -1
 }
-hThinkEnt_scope.TankExtPackedThink <- TankExtPackedThink
-TankExtPacked.AddThinkToEnt(hThinkEnt, "TankExtPackedThink")
+hThinkEnt_scope.TankExtThink <- TankExtThink
+TankExtPacked.AddThinkToEnt(hThinkEnt, "TankExtThink")
 TankExtPacked.hThinkEnt = hThinkEnt
 
 hThinkEnt.SetAbsOrigin(Vector(99999))

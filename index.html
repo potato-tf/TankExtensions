@@ -240,6 +240,8 @@
 <span class="vsc-light-yellow">IncludeScript<span class="vsc-deep-yellow">(</span><span class="vsc-orange">"tankextensions_packed/combattank_weapons/rocketpod"</span><span class="vsc-white"><span class="vsc-deep-yellow">)</span></span>
 <span class="vsc-light-yellow">IncludeScript<span class="vsc-deep-yellow">(</span><span class="vsc-orange">"tankextensions_packed/tankdozer"</span><span class="vsc-white"><span class="vsc-deep-yellow">)</span></span></pre></div>
 			<p>The people who write the missions will <b>not</b> have to use the <code>InitWaveOutput</code> block to load the tank scripts that are already loaded by the map's script file and just have to name their tank according to the loaded tank scripts.</p>
+			<p>If you want a path to automatically apply a tank type then you can add an OnPass output on the starting path node to run <code>PathApplyOnTank()</code> using RunScriptCode, the function's argument requires a tank name similar to one you would use in a popfile.</p>
+			<p class="example">Example: <code>OnPass !activator RunScriptCode TankExt.PathApplyOnTank(`gatetank|tank_path_gate_5$usecustomlocomotion|2`)</code></p>
 			<p>For scripters working on the map, TankExtensions's custom functions will use a <code>TankExtPacked</code> prefix instead of <code>TankExt</code></p>
 		</div>
 		<div class="info">
@@ -604,9 +606,12 @@
 				<td><img class="tankicon" src="docs/tanktypes/gatetank.webp"></img></td>
 				<td><a href="https://github.com/potato-tf/TankExtensions/blob/main/scripts/vscripts/tankextensions/gatetank.nut">gatetank.nut</a></td>
 				<td>
-					<code>gatetank</code>
+					<code>gatetank</code><br>
+					<code>gatetank_modelonly</code>
 				</td>
-				<td></td>
+				<td>
+					<code>_instant</code>
+				</td>
 				<td class="parameter">
 					<p><code>path_track_name_1</code></p>
 					<p><code>path_track_name_2</code></p>
@@ -616,7 +621,8 @@
 				<td></td>
 				<td>
 					<p class="example">Example: <code>gatetank|path_10|path_17|path_24|path_30|path_35</code> (Will make stops at 5 path nodes and capture its closest gate)</p>
-					<p>Allows the tank to capture gates when it reaches the specified path names. There can be as many parameters as needed and the inputted path names will find a gate trigger that is closest to the path_track.</p>
+					<p>Allows the tank to capture gates when it reaches the specified path names. There can be as many parameters as needed and the inputted path names will find a gate trigger that is closest to the path_track. It can also touch triggers that use a bot_gatebot filter.</p>
+					<p>The <code>_instant</code> suffix makes the gate capture speed instantaneous. <code>gatetank_modelonly</code> only uses a model without any custom mechanics, it cannot use suffixes or parameters.</p>
 					<p class="credits">Tank model by <a href="https://steamcommunity.com/profiles/76561198072146551">Diva Dan</a></p>
 				</td>
 			</tr>

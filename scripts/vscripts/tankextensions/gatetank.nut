@@ -41,6 +41,10 @@ TankExt.NewTankType("gatetank*", {
 			if(GetPropEntity(hTrigger, "m_hFilter") == hGatebotFilter)
 				GatebotTriggers.append(hTrigger)
 
+		bInstant <- sTankName.find("_instant") != null
+
+		local bUsingGateTankModel = self.GetModelName() == GATETANK_MODEL
+
 		local sParams = split(sTankName, "|")
 		sParams.remove(0) // removing the tanks name
 		foreach(sPathName in sParams)
@@ -67,11 +71,34 @@ TankExt.NewTankType("gatetank*", {
 				CapturePoints.append([hPath, hTriggerCapture, hPoint])
 		}
 
-		local bComplete = false
+		bComplete <- false
 		if(CapturePoints.len() == 0)
 		{
 			bComplete = true
-			self.SetSkin(1)
+			if(bUsingGateTankModel)
+				self.SetSkin(1)
+		}
+
+		local flSpeedLast = 0.0
+		local function CapturePoint(hPoint, hTrigger)
+		{
+			hPoint.AcceptInput("SetOwner", format("%i", TF_TEAM_BLUE), null, self)
+			for(local i = GetNumElements(hTrigger, "OnCapTeam2") - 1; i >= 0; i--)
+			{
+				local OutputTable = {}
+				GetOutputTable(hTrigger, "OnCapTeam2", OutputTable, i)
+				if(OutputTable.target == "!self") OutputTable.target = hTrigger.GetName()
+				DoEntFire(OutputTable.target, OutputTable.input, OutputTable.parameter, OutputTable.delay, self, self)
+			}
+
+			SetPropFloat(self, "m_speed", flSpeedLast)
+			CapturePoints.remove(0)
+			if(CapturePoints.len() == 0)
+			{
+				bComplete = true
+				if(bUsingGateTankModel)
+					self.SetSkin(1)
+			}
 		}
 
 		local function TouchTrigger(hTrigger, bTouch)
@@ -90,11 +117,9 @@ TankExt.NewTankType("gatetank*", {
 		flCapturePercent <- 1.0
 		iPointIndex      <- 0
 		bCapturing       <- false
-		local flTimeCapturing  = 0.0
-		local flTimeOffset     = 0.0
-		local flCurrentCapTime = 0.0
-		local flSpeedLast      = 0.0
-		local bWaiting         = false
+		local flTimeCapturing = 0.0
+		local flTimeOffset    = 0.0
+		local bWaiting        = false
 		function Think()
 		{
 			local NotTouching = clone Touching
@@ -138,7 +163,8 @@ TankExt.NewTankType("gatetank*", {
 				if(CapturePoints.len() == 0)
 				{
 					bComplete = true
-					self.SetSkin(1)
+					if(bUsingGateTankModel)
+						self.SetSkin(1)
 					return
 				}
 				else
@@ -182,19 +208,29 @@ TankExt.NewTankType("gatetank*", {
 
 				if(!bCapturing && bCanCap && !GetPropBool(hTrigger, "m_bDisabled"))
 				{
-					bCapturing = true
-					TouchTrigger(hTrigger, true)
-					flTimeCapturing = flTime
-
-					flTimeOffset = 0
-					if(GetPropIntArray(hObjectiveResource, "m_iCappingTeam", iPointIndex) == TF_TEAM_BLUE)
+					if(bInstant)
 					{
-						local flCapturePercent = 1 - GetPropFloatArray(hObjectiveResource, "m_flCapPercentages", iPointIndex)
-						if(flCapturePercent == 1.0)
-							flCapturePercent = 0.0
+						// formatted this way to have the cool hud animations play when theres no cap progress
+						SetPropIntArray(hObjectiveResource, "m_iCappingTeam", TF_TEAM_BLUE, iPointIndex)
+						SetPropBool(hTrigger, "m_bDisabled", true)
+						TankExt.DelayFunction(self, this, FrameTime(), @() CapturePoint(hPoint, hTrigger))
+					}
+					else
+					{
+						bCapturing = true
+						TouchTrigger(hTrigger, true)
+						flTimeCapturing = flTime
 
-						local iPointArray = iPointIndex + TF_TEAM_BLUE * MAX_CONTROL_POINTS
-						flTimeOffset = flCapturePercent * GetPropFloatArray(hObjectiveResource, "m_flTeamCapTime", iPointArray)
+						flTimeOffset = 0
+						if(GetPropIntArray(hObjectiveResource, "m_iCappingTeam", iPointIndex) == TF_TEAM_BLUE)
+						{
+							local flCapturePercent = 1 - GetPropFloatArray(hObjectiveResource, "m_flCapPercentages", iPointIndex)
+							if(flCapturePercent == 1.0)
+								flCapturePercent = 0.0
+
+							local iPointArray = iPointIndex + TF_TEAM_BLUE * MAX_CONTROL_POINTS
+							flTimeOffset = flCapturePercent * GetPropFloatArray(hObjectiveResource, "m_flTeamCapTime", iPointArray)
+						}
 					}
 				}
 			}
@@ -213,31 +249,19 @@ TankExt.NewTankType("gatetank*", {
 					bCapturing = false
 					bWaiting   = false
 
-					hPoint.AcceptInput("SetOwner", format("%i", TF_TEAM_BLUE), null, self)
-					for(local i = GetNumElements(hTrigger, "OnCapTeam2") - 1; i >= 0; i--)
-					{
-						local OutputTable = {}
-						GetOutputTable(hTrigger, "OnCapTeam2", OutputTable, i)
-						if(OutputTable.target == "!self") OutputTable.target = hTrigger.GetName()
-						DoEntFire(OutputTable.target, OutputTable.input, OutputTable.parameter, OutputTable.delay, self, self)
-					}
+					CapturePoint(hPoint, hTrigger)
 
 					SetPropIntArray(hObjectiveResource, "m_iTeamInZone", 0, iPointIndex)
 					SetPropIntArray(hObjectiveResource, "m_iCappingTeam", 0, iPointIndex)
-
-					SetPropFloat(self, "m_speed", flSpeedLast)
-					CapturePoints.remove(0)
-					if(CapturePoints.len() == 0)
-					{
-						bComplete = true
-						self.SetSkin(1)
-					}
 				}
 			}
 		}
 	}
 	function OnDeath()
 	{
+		if(bInstant)
+			return
+
 		local iPointArray = iPointIndex + TF_TEAM_BLUE * MAX_CONTROL_POINTS
 		if(bCapturing && hObjectiveResource.IsValid() && GetPropIntArray(hObjectiveResource, "m_iNumTeamMembers", iPointArray) == 0)
 		{
@@ -250,5 +274,14 @@ TankExt.NewTankType("gatetank*", {
 					SetPropIntArray(hObjectiveResource, "m_iCappingTeam", 0, iPointIndex)
 			})
 		}
+	}
+})
+
+TankExt.NewTankType("gatetank_modelonly", {
+	Model = {
+		Default     = GATETANK_MODEL
+		Damage1     = GATETANK_MODEL_DAMAGE1
+		Damage2     = GATETANK_MODEL_DAMAGE2
+		Damage3     = GATETANK_MODEL_DAMAGE3
 	}
 })

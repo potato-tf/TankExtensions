@@ -1,4 +1,4 @@
-// Last Updated : 1:41PM PST November 8 2026
+// Last Updated : 7:58AM PST December 1 2026
 
 ::ROOT        <- getroottable()
 ::CONST       <- getconsttable()
@@ -1154,6 +1154,7 @@ local hObjectiveResource = FindByClassname(null, "tf_objective_resource")
 			hTank_scope.CustomLocomotionThink <- function()
 			{
 				self.StudioFrameAdvance()
+				Locomotion.ComputeUpdateInterval()
 
 				local bNoGravity = flGravity == 0
 
@@ -1621,6 +1622,21 @@ local hObjectiveResource = FindByClassname(null, "tf_objective_resource")
 
 	//////////////////////// Utilities ////////////////////////
 
+	function PathApplyOnTank(sName)
+	{
+		if(!(activator instanceof CTFBaseBoss))
+			return
+
+		local hTank = activator
+		local hPath = caller
+		if(!("MultiScope" in hTank.GetScriptScope()))
+		{
+			local sNamePrevious = hTank.GetName()
+			SetPropString(hTank, "m_iName", sName)
+			ApplyTankType(hTank, hPath)
+			SetPropString(hTank, "m_iName", sNamePrevious)
+		}
+	}
 	function IterateIcons(func)
 	{
 		for(local i = 0; i < MVM_CLASS_TYPES_PER_WAVE_MAX; i++)
