@@ -44,6 +44,9 @@ TankExt.NewTankType("gatetank*", {
 		bInstant <- sTankName.find("_instant") != null
 
 		local bUsingGateTankModel = self.GetModelName() == GATETANK_MODEL
+		local bFinalSkin          = self.GetSkin() & 1
+		if(bUsingGateTankModel && bFinalSkin)
+			self.SetSkin(2)
 
 		local sParams = split(sTankName, "|")
 		sParams.remove(0) // removing the tanks name
@@ -76,7 +79,7 @@ TankExt.NewTankType("gatetank*", {
 		{
 			bComplete = true
 			if(bUsingGateTankModel)
-				self.SetSkin(1)
+				self.SetSkin(bFinalSkin ? 3 : 1)
 		}
 
 		local flSpeedLast = 0.0
@@ -97,7 +100,7 @@ TankExt.NewTankType("gatetank*", {
 			{
 				bComplete = true
 				if(bUsingGateTankModel)
-					self.SetSkin(1)
+					self.SetSkin(bFinalSkin ? 3 : 1)
 			}
 		}
 
@@ -164,7 +167,7 @@ TankExt.NewTankType("gatetank*", {
 				{
 					bComplete = true
 					if(bUsingGateTankModel)
-						self.SetSkin(1)
+						self.SetSkin(bFinalSkin ? 3 : 1)
 					return
 				}
 				else
