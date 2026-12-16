@@ -416,7 +416,7 @@ TankExt.NewTankType("helicopter*", {
 										AimTime     = HELICOPTER_ROCKET_HOMING_DURATION
 										MaxAimError = -1
 									}
-									IncludeScript("tankextensions/misc/homingrocket", hRocket_scope)
+									IncludeScript("tankextensions/misc/homingrocket.nut", hRocket_scope)
 									TankExt.AddThinkToEnt(hRocket, "RocketLogicThink")
 
 									if(HELICOPTER_ROCKET_PARTICLE_TRAIL != "rockettrail")

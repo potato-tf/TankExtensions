@@ -132,7 +132,7 @@ TankExt.CombatTankWeapons["rocketpod"] <- {
 							RocketSpeed = COMBATTANK_ROCKETPOD_HOMING_SPEED_MULT
 							AimTime     = COMBATTANK_ROCKETPOD_HOMING_DURATION
 						}
-						IncludeScript("tankextensions/misc/homingrocket", hRocket_scope)
+						IncludeScript("tankextensions/misc/homingrocket.nut", hRocket_scope)
 					}
 					TankExt.AddThinkToEnt(hRocket, "RocketLogicThink")
 

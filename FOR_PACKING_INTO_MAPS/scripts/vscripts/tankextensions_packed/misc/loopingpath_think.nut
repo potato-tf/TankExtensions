@@ -47,7 +47,7 @@ function Respawn()
 	})
 	hPath.ValidateScriptScope()
 	local hPath_scope = hPath.GetScriptScope()
-	IncludeScript("tankextensions_packed/misc/loopingpath_think", hPath_scope)
+	IncludeScript("tankextensions_packed/misc/loopingpath_think.nut", hPath_scope)
 	hPath_scope.OriginArray  <- OriginArray
 	hPath_scope.sPathName    <- sPathName
 	hPath_scope.iArrayLength <- iArrayLength

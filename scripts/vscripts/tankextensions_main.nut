@@ -685,7 +685,7 @@ local hObjectiveResource = FindByClassname(null, "tf_objective_resource")
 
 			hPath2.ValidateScriptScope()
 			local hPath_scope = hPath2.GetScriptScope()
-			IncludeScript("tankextensions/misc/loopingpath_think", hPath_scope)
+			IncludeScript("tankextensions/misc/loopingpath_think.nut", hPath_scope)
 			hPath_scope.OriginArray  <- OriginArray
 			hPath_scope.sPathName    <- sPathName
 			hPath_scope.iArrayLength <- iArrayLength
@@ -1922,7 +1922,7 @@ local hObjectiveResource = FindByClassname(null, "tf_objective_resource")
 	{
 		try
 		{
-			IncludeScript("tankextensions/misc/pathmaker")
+			IncludeScript("tankextensions/misc/pathmaker.nut")
 			TankExt.PathMaker(hPlayer, sPathName)
 		}
 		catch(e)
